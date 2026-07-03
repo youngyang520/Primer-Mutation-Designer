@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>突变设计工作台</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div>
+          <h1>突变设计工作台</h1>
+          <p id="statusText">待输入</p>
+        </div>
+      </div>
+      <button id="runButton" class="button primary" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+        生成
+      </button>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidebar">
+        <section class="panel">
+          <h2>输入</h2>
+          <label class="file-field">
+            <span>原始 DNA</span>
+            <input id="sourceFile" type="file" accept=".dna,.fasta,.fa,.txt" />
+          </label>
+          <label class="file-field">
+            <span>突变表 CSV</span>
+            <input id="mutationFile" type="file" accept=".csv" />
+          </label>
+          <label class="file-field">
+            <span>目标 FASTA 文件</span>
+            <input id="targetFiles" type="file" accept=".fasta,.fa,.txt" multiple />
+          </label>
+          <label class="file-field">
+            <span>目标 FASTA 文件夹</span>
+            <input id="targetDir" type="file" accept=".fasta,.fa,.txt" multiple webkitdirectory />
+          </label>
+        </section>
+
+        <section class="panel">
+          <h2>参数</h2>
+          <label class="control">
+            <span>SnapGene feature</span>
+            <select id="featureSelect">
+              <option value="">选择 CDS feature</option>
+            </select>
+          </label>
+          <label class="control">
+            <span>CDS range</span>
+            <input id="cdsRange" type="text" placeholder="5074-6033" />
+          </label>
+          <div class="toggle-row">
+            <label><input id="includeUpstreamMet" type="checkbox" /> 包含上游 ATG</label>
+            <label><input id="forceStartMet" type="checkbox" /> 首密码子设为 ATG</label>
+          </div>
+          <label class="control">
+            <span>命名前缀</span>
+            <input id="prefix" type="text" value="mutant" />
+          </label>
+          <label class="control">
+            <span>输出模式</span>
+            <select id="outputMode">
+              <option value="both">单独 + 合并</option>
+              <option value="individual">单独 FASTA</option>
+              <option value="merged">合并 FASTA</option>
+            </select>
+          </label>
+        </section>
+
+        <section class="panel">
+          <h2>DNA 注释输出</h2>
+          <div class="toggle-row">
+            <label><input id="dnaOutput" type="checkbox" checked /> 输出突变后的 .dna 文件</label>
+          </div>
+          <label class="control">
+            <span>目的基因 feature 类型</span>
+            <select id="geneFeatureType">
+              <option value="CDS">CDS</option>
+              <option value="misc_feature">misc_feature</option>
+              <option value="gene">gene</option>
+              <option value="mat_peptide">mat_peptide</option>
+            </select>
+          </label>
+          <label class="control">
+            <span>突变位点 feature 类型</span>
+            <select id="siteFeatureType">
+              <option value="misc_feature">misc_feature</option>
+              <option value="variation">variation</option>
+              <option value="mutation">mutation</option>
+              <option value="CDS">CDS</option>
+            </select>
+          </label>
+          <label class="control">
+            <span>目的基因命名前缀</span>
+            <input id="geneFeaturePrefix" type="text" value="mutant-gene" />
+          </label>
+          <label class="control">
+            <span>突变位点命名前缀</span>
+            <input id="siteFeaturePrefix" type="text" value="mutation-site" />
+          </label>
+        </section>
+
+        <section class="panel compact">
+          <h2>概览</h2>
+          <div id="inputSummary" class="summary-grid">
+            <div><span>来源</span><strong data-key="source">-</strong></div>
+            <div><span>长度</span><strong data-key="length">-</strong></div>
+            <div><span>Features</span><strong data-key="features">-</strong></div>
+            <div><span>突变体</span><strong data-key="mutations">-</strong></div>
+            <div><span>目标</span><strong data-key="targets">-</strong></div>
+          </div>
+        </section>
+      </aside>
+
+      <section class="content">
+        <div id="errorBox" class="error" hidden></div>
+
+        <section id="featurePanel" class="panel" hidden>
+          <h2>Feature 列表</h2>
+          <div class="table-wrap short">
+            <table id="featureTable">
+              <thead>
+                <tr><th>Name</th><th>Type</th><th>Range</th><th>Action</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel result-panel">
+          <div class="section-head">
+            <h2>结果</h2>
+            <div id="resultSummary" class="metric-row"></div>
+          </div>
+          <div class="table-wrap">
+            <table id="validationTable">
+              <thead>
+                <tr>
+                  <th>输出名</th>
+                  <th>样本</th>
+                  <th>突变</th>
+                  <th>DNA</th>
+                  <th>AA</th>
+                  <th>目标</th>
+                  <th>状态</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="section-head">
+            <h2>序列比对</h2>
+            <select id="resultSelect" class="inline-select"></select>
+          </div>
+          <div id="sequenceBand" class="sequence-band"></div>
+          <div id="alignmentView" class="alignment-view"></div>
+        </section>
+
+        <section class="panel">
+          <h2>密码子替换</h2>
+          <div class="table-wrap">
+            <table id="codonTable">
+              <thead>
+                <tr>
+                  <th>输出名</th>
+                  <th>突变</th>
+                  <th>AA 位点</th>
+                  <th>DNA 坐标</th>
+                  <th>原密码子</th>
+                  <th>首选密码子</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="downloadPanel" class="panel downloads-panel" hidden>
+          <h2>下载</h2>
+          <div id="downloads" class="download-grid"></div>
+        </section>
+      </section>
+    </main>
+
+    <script src="./mutator_core.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
