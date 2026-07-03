@@ -413,7 +413,6 @@
     const geneFeatureType = options.geneFeatureType || "CDS";
     const siteFeatureType = options.siteFeatureType || "misc_feature";
     const genePrefix = options.geneFeaturePrefix || "mutant-gene";
-    const sitePrefix = options.siteFeaturePrefix || "mutation-site";
     const cdsStart = run.cdsStart;
     const cdsEnd = run.cdsEnd;
     return run.results.map((result, index) => {
@@ -434,9 +433,9 @@
       ];
       run.codonRows
         .filter((row) => row.output_name === result.outputName)
-        .forEach((row, siteIndex) => {
+        .forEach((row) => {
           features.push({
-            name: `${sitePrefix}-${mutantIndex}-${siteIndex + 1}`,
+            name: row.mutation,
             type: siteFeatureType,
             start: Number(row.dna_position_start_1based),
             end: Number(row.dna_position_end_1based),

@@ -28,7 +28,6 @@
     geneFeatureType: $("#geneFeatureType"),
     siteFeatureType: $("#siteFeatureType"),
     geneFeaturePrefix: $("#geneFeaturePrefix"),
-    siteFeaturePrefix: $("#siteFeaturePrefix"),
     runButton: $("#runButton"),
     statusText: $("#statusText"),
     featurePanel: $("#featurePanel"),
@@ -440,7 +439,6 @@
         geneFeatureType: els.geneFeatureType.value,
         siteFeatureType: els.siteFeatureType.value,
         geneFeaturePrefix: els.geneFeaturePrefix.value.trim() || "mutant-gene",
-        siteFeaturePrefix: els.siteFeaturePrefix.value.trim() || "mutation-site",
       });
       addZipButton(`${prefix}_annotated_dna_files.zip`, dnaFiles, "注释 .dna ZIP");
     }

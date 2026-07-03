@@ -77,13 +77,13 @@ const dnaFiles = core.makeSnapGeneMutantFiles(
     geneFeatureType: "CDS",
     siteFeatureType: "misc_feature",
     geneFeaturePrefix: "gene-mut",
-    siteFeaturePrefix: "site-mut",
   },
 );
 assert.strictEqual(dnaFiles.length, 2);
 const reparsed = core.parseSnapGene(dnaFiles[0].bytes.buffer);
 assert.strictEqual(reparsed.sequence, "ATGACCCCGGCG");
 assert.ok(reparsed.features.some((feature) => feature.name === "gene-mut-1" && feature.type === "CDS"));
-assert.ok(reparsed.features.some((feature) => feature.name === "site-mut-1-1" && feature.ranges[0] === "4-6"));
+assert.ok(reparsed.features.some((feature) => feature.name === "K2T" && feature.ranges[0] === "4-6"));
+assert.ok(reparsed.features.some((feature) => feature.name === "S3P" && feature.ranges[0] === "7-9"));
 
 console.log("web core smoke tests passed");
